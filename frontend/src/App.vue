@@ -38,7 +38,7 @@ export default {
         {
           title: 'Zero-Config Docker Compose',
           description: 'Every container reads the exact same root .env file, with automatic Nginx proxy templating and MySQL healthchecks.',
-          badge: 'Docker Ready',
+          badge: 'Docker Readyy',
         },
       ],
     }
