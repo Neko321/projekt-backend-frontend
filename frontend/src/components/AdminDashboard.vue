@@ -65,68 +65,75 @@ export default {
 
 <template>
   <section>
-    <div class="mb-5 grid gap-3 sm:grid-cols-3">
-      <div class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wide text-slate-400">Meghirdetett órák</div>
-        <div class="mt-2 text-3xl font-black text-slate-900">{{ classTotal }}</div>
+    <div class="admin-metrics">
+      <div class="metric-card">
+        <p class="metric-label">Meghirdetett órák</p>
+        <p class="metric-value">{{ classTotal }}</p>
       </div>
-      <div class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wide text-slate-400">Összes férőhely</div>
-        <div class="mt-2 text-3xl font-black text-slate-900">{{ seatCapacityTotal }}</div>
+      <div class="metric-card">
+        <p class="metric-label">Összes férőhely</p>
+        <p class="metric-value">{{ seatCapacityTotal }}</p>
       </div>
-      <div class="rounded-2xl bg-white p-5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wide text-slate-400">Kezelési jogosultság</div>
-        <div class="mt-2 text-lg font-black text-emerald-700">Adminisztrátor</div>
+      <div class="metric-card">
+        <p class="metric-label">Kezelési jogosultság</p>
+        <p class="metric-value metric-value-text">Adminisztrátor</p>
       </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,.85fr)]">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 class="text-xl font-black text-slate-900">Új óra létrehozása</h2>
-        <p class="mt-1 text-sm text-slate-500">A backend ellenőrzi a teremütközést mentés előtt.</p>
+    <div class="admin-layout">
+      <div class="admin-panel">
+        <div class="section-kicker">Programkezelés</div>
+        <h2 class="panel-heading">Új óra létrehozása</h2>
+        <p class="panel-description">A backend mentés előtt ellenőrzi a teremütközést.</p>
 
-        <form @submit.prevent="submitNewClass" class="mt-5 space-y-4">
-          <div>
-            <label class="form-label">Tantárgy neve</label>
-            <input v-model="lessonDraft.subject" class="form-input" required placeholder="Például Matematika">
+        <form class="admin-form" @submit.prevent="submitNewClass">
+          <div class="form-field">
+            <label class="form-label" for="lesson-subject">Tantárgy neve</label>
+            <input id="lesson-subject" v-model="lessonDraft.subject" class="form-input" required placeholder="Például matematika">
           </div>
-          <div>
-            <label class="form-label">Tanár neve</label>
-            <input v-model="lessonDraft.teacher" class="form-input" required placeholder="Például Kovács Péter">
+          <div class="form-field">
+            <label class="form-label" for="lesson-teacher">Tanár neve</label>
+            <input id="lesson-teacher" v-model="lessonDraft.teacher" class="form-input" required placeholder="Például Kovács Péter">
           </div>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label class="form-label">Terem</label>
-              <input v-model="lessonDraft.room" class="form-input" required placeholder="A1">
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="lesson-room">Terem</label>
+              <input id="lesson-room" v-model="lessonDraft.room" class="form-input" required placeholder="A1">
             </div>
-            <div>
-              <label class="form-label">Maximális létszám</label>
-              <input v-model.number="lessonDraft.capacity" type="number" min="1" class="form-input" required>
+            <div class="form-field">
+              <label class="form-label" for="lesson-capacity">Maximális létszám</label>
+              <input id="lesson-capacity" v-model.number="lessonDraft.capacity" type="number" min="1" class="form-input" required>
             </div>
           </div>
-          <div>
-            <label class="form-label">Kezdés időpontja</label>
-            <input v-model="lessonDraft.startTime" type="datetime-local" class="form-input" required>
+          <div class="form-field">
+            <label class="form-label" for="lesson-start">Kezdés időpontja</label>
+            <input id="lesson-start" v-model="lessonDraft.startTime" type="datetime-local" class="form-input" required>
           </div>
-          <div>
-            <label class="form-label">Befejezés időpontja</label>
-            <input v-model="lessonDraft.endTime" type="datetime-local" class="form-input" required>
+          <div class="form-field">
+            <label class="form-label" for="lesson-end">Befejezés időpontja</label>
+            <input id="lesson-end" v-model="lessonDraft.endTime" type="datetime-local" class="form-input" required>
           </div>
-          <button class="btn-primary w-full">Óra meghirdetése</button>
+          <button class="button button-primary">Óra meghirdetése</button>
         </form>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 class="text-xl font-black text-slate-900">Meghirdetett órák</h2>
-        <div v-if="availableClasses.length === 0" class="mt-4 text-sm text-slate-500">Még nincs meghirdetett óra.</div>
-        <div class="mt-4 space-y-3">
-          <article v-for="classEntry in availableClasses" :key="classEntry.id" class="rounded-xl bg-slate-50 p-4">
-            <div class="font-extrabold text-slate-900">{{ classEntry.subject }}</div>
-            <div class="mt-1 text-xs leading-5 text-slate-500">{{ classEntry.teacher }} · {{ classEntry.room }} terem</div>
-            <div class="text-xs text-slate-500">{{ displayDate(classEntry.startTime) }}</div>
-            <div class="mt-3 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-indigo-700">{{ classEntry.booked }} / {{ classEntry.capacity }} fő</span>
-              <button @click="$emit('delete', classEntry.id)" class="btn-danger">Törlés</button>
+      <div class="admin-panel">
+        <div class="section-kicker">Áttekintés</div>
+        <h2 class="panel-heading">Meghirdetett órák</h2>
+        <div v-if="availableClasses.length === 0" class="empty-state">
+          <p>Még nincs meghirdetett óra.</p>
+        </div>
+        <div v-else class="class-list">
+          <article v-for="classEntry in availableClasses" :key="classEntry.id" class="admin-class">
+            <div class="admin-class-top">
+              <h3 class="admin-class-title">{{ classEntry.subject }}</h3>
+              <span class="booking-count">{{ classEntry.booked }} / {{ classEntry.capacity }} fő</span>
+            </div>
+            <p class="admin-class-meta">{{ classEntry.teacher }} · {{ classEntry.room }} terem</p>
+            <p class="admin-class-time">{{ displayDate(classEntry.startTime) }}</p>
+            <div class="admin-class-bottom">
+              <span class="room-pill">{{ classEntry.room }} terem</span>
+              <button type="button" class="button button-danger" @click="$emit('delete', classEntry.id)">Törlés</button>
             </div>
           </article>
         </div>

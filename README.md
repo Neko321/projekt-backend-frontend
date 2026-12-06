@@ -87,6 +87,7 @@ npm run dev:frontend
 ```
 
 - Frontend: http://localhost:5173
+- A backend gyökércíme (http://localhost:3000/) átirányít a frontend oldalára.
 - Backend állapotellenőrzése: http://localhost:3000/api/health
 
 ## Funkciók

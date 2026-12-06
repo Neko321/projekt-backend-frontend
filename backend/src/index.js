@@ -20,6 +20,10 @@ application.use(crossOriginTools({
 application.use(webFramework.json());
 application.use(webFramework.urlencoded({ extended: true }));
 
+application.get("/", (request, response) => {
+  response.redirect(302, `${request.protocol}://${request.hostname}:${frontendPort}`);
+});
+
 application.get("/api/health", (request, response) => {
   response.status(200).json({
     success: true,

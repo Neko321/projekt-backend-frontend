@@ -139,50 +139,53 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen">
-    <header class="bg-[#172554] text-white shadow-lg">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
-        <div>
-          <div class="text-[10px] font-black uppercase tracking-[.28em] text-indigo-300">Iskolai nyílt nap</div>
-          <div class="mt-1 text-2xl font-black tracking-tight">Nyílt<span class="text-indigo-300">Óra</span></div>
-        </div>
-        <div v-if="activeVisitor" class="flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-sm font-bold">{{ activeVisitor.name }}</div>
-            <div class="text-xs text-indigo-200">{{ hasAdminRights ? "Adminisztrátor" : "Látogató" }}</div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="NyíltÓra – főoldal">
+          <span class="brand-icon" aria-hidden="true">NÓ</span>
+          <span>
+            <span class="brand-name">nyílt<span>óra</span></span>
+            <span class="brand-caption">Iskolai nyílt nap</span>
+          </span>
+        </a>
+        <div v-if="activeVisitor" class="profile-area">
+          <div class="profile-avatar" aria-hidden="true">{{ activeVisitor.name?.slice(0, 1)?.toUpperCase() }}</div>
+          <div class="profile-copy">
+            <p class="profile-name">{{ activeVisitor.name }}</p>
+            <p class="profile-role">{{ hasAdminRights ? "Adminisztrátor" : "Látogató" }}</p>
           </div>
-          <button @click="signOut" class="rounded-xl border border-indigo-400/50 px-4 py-2 text-sm font-bold hover:bg-white/10">Kilépés</button>
+          <button type="button" class="button button-quiet" @click="signOut">Kilépés</button>
         </div>
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-5 py-8 sm:py-10">
-      <div v-if="noticeText" class="mb-6 flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-sm font-bold"
-        :class="noticeStyle === 'error' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'">
+    <main class="page-container">
+      <div v-if="noticeText" class="notice" :class="{ 'notice-error': noticeStyle === 'error' }" role="status">
         <span>{{ noticeText }}</span>
-        <button @click="noticeText = ''" aria-label="Üzenet bezárása">×</button>
+        <button type="button" class="notice-close" @click="noticeText = ''" aria-label="Üzenet bezárása">×</button>
       </div>
 
       <Auth v-if="!activeVisitor" @authenticated="acceptLogin" @notify="displayNotice" />
 
       <template v-else>
-        <section class="mb-8">
-          <div class="text-xs font-black uppercase tracking-[.2em] text-indigo-600">Nyílt nap program</div>
-          <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Ismerd meg leendő iskoládat!</h1>
-          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Böngéssz a meghirdetett tanórák között, és foglald le a helyed néhány kattintással.</p>
+        <section class="welcome-card">
+          <div class="welcome-copy">
+            <div class="eyebrow">Nyílt nap · 2026</div>
+            <h1 class="welcome-title">Ismerd meg leendő iskoládat!</h1>
+            <p class="welcome-description">Böngéssz a meghirdetett tanórák között, és foglald le a helyed néhány kattintással.</p>
+          </div>
+          <div class="welcome-stamp" aria-hidden="true">N<span>ó</span></div>
         </section>
 
-        <nav class="mb-7 flex flex-wrap gap-2">
-          <button @click="currentView = 'lessons'" class="rounded-xl border px-4 py-2.5 text-sm font-extrabold"
-            :class="currentView === 'lessons' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-200 bg-white text-slate-600'">
+        <nav class="view-nav" aria-label="Fő navigáció">
+          <button type="button" class="view-tab" :class="{ 'view-tab-active': currentView === 'lessons' }" @click="currentView = 'lessons'">
             Meghirdetett órák
           </button>
-          <button v-if="!hasAdminRights" @click="currentView = 'schedule'" class="rounded-xl border px-4 py-2.5 text-sm font-extrabold"
-            :class="currentView === 'schedule' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-200 bg-white text-slate-600'">
+          <button v-if="!hasAdminRights" type="button" class="view-tab" :class="{ 'view-tab-active': currentView === 'schedule' }" @click="currentView = 'schedule'">
             Saját menetrendem
           </button>
-          <button v-if="hasAdminRights" @click="currentView = 'admin'" class="rounded-xl border px-4 py-2.5 text-sm font-extrabold"
-            :class="currentView === 'admin' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-200 bg-white text-slate-600'">
+          <button v-if="hasAdminRights" type="button" class="view-tab" :class="{ 'view-tab-active': currentView === 'admin' }" @click="currentView = 'admin'">
             Órák kezelése
           </button>
         </nav>
@@ -196,12 +199,15 @@ export default {
         <AdminDashboard v-if="currentView === 'admin' && hasAdminRights" :available-classes="classCatalog"
           @create="publishClass" @delete="removeClass" />
 
-        <div v-if="isBusy" class="mt-5 text-center text-sm text-slate-400">Adatok betöltése...</div>
+        <div v-if="isBusy" class="loading-state" role="status">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          Adatok betöltése...
+        </div>
       </template>
     </main>
 
-    <footer class="mt-12 border-t border-slate-200 bg-white px-5 py-6 text-center text-xs text-slate-400">
-      NyíltÓra · Nyílt Nap Óralátogatás Regisztrációs Rendszer
+    <footer class="site-footer">
+      <div class="footer-inner">NyíltÓra · Nyílt Nap Óralátogatás Regisztrációs Rendszer</div>
     </footer>
   </div>
 </template>

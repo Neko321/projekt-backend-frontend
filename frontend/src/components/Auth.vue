@@ -35,34 +35,46 @@ export default {
 </script>
 
 <template>
-  <section class="mx-auto mt-8 max-w-md rounded-3xl border border-slate-100 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
-    <div class="text-xs font-black uppercase tracking-[.2em] text-indigo-600">Nyílt nap regisztráció</div>
-    <h2 class="mt-2 text-3xl font-black text-slate-900">{{ authMode === "login" ? "Bejelentkezés" : "Fiók létrehozása" }}</h2>
-    <p class="mt-2 text-sm leading-6 text-slate-500">Lépj be, vagy hozz létre egy látogatói fiókot az órák lefoglalásához.</p>
+  <section class="auth-layout">
+    <div class="auth-intro">
+      <div class="auth-intro-label">Nyílt nap · Ismerd meg közelebbről</div>
+      <div class="auth-intro-copy">
+        <h1 class="auth-intro-title">Egy nap, ami közelebb hoz.</h1>
+        <p class="auth-intro-text">Nézz be az órákra, találkozz a tanárokkal, és tapasztald meg, milyen nálunk tanulni.</p>
+      </div>
+      <p class="auth-intro-note">Válaszd ki a számodra érdekes órákat, és biztosítsd a helyed előre.</p>
+    </div>
 
-    <loginDetails @submit.prevent="sendCredentials" class="mt-6 space-y-4">
-      <div v-if="authMode === 'register'">
-        <label class="loginDetails-label">Teljes név</label>
-        <input v-model="loginDetails.name" class="loginDetails-input" required placeholder="Például Kiss Anna">
-      </div>
-      <div>
-        <label class="loginDetails-label">E-mail cím</label>
-        <input v-model="loginDetails.email" type="email" class="loginDetails-input" required placeholder="nev@email.hu">
-      </div>
-      <div>
-        <label class="loginDetails-label">Jelszó</label>
-        <input v-model="loginDetails.password" type="password" minlength="6" class="loginDetails-input" required placeholder="Legalább 6 karakter">
-      </div>
-      <button class="btn-primary w-full" :disabled="isSubmitting">
-        {{ isSubmitting ? "Kérlek várj..." : (authMode === "login" ? "Bejelentkezés" : "Regisztráció") }}
-      </button>
-    </loginDetails>
+    <div class="auth-card">
+      <div class="section-kicker">Nyílt nap regisztráció</div>
+      <h2 class="auth-title">{{ authMode === "login" ? "Üdv újra!" : "Hozd létre a fiókod" }}</h2>
+      <p class="auth-description">Lépj be, vagy regisztrálj látogatóként az órák lefoglalásához.</p>
 
-    <p class="mt-5 text-center text-sm text-slate-500">
-      {{ authMode === "login" ? "Még nincs fiókod?" : "Már van fiókod?" }}
-      <button class="font-extrabold text-indigo-700 hover:underline" @click="authMode = authMode === 'login' ? 'register' : 'login'">
-        {{ authMode === "login" ? "Regisztráció" : "Bejelentkezés" }}
-      </button>
-    </p>
+      <form class="auth-form" @submit.prevent="sendCredentials">
+        <div v-if="authMode === 'register'" class="form-field">
+          <label class="form-label" for="auth-name">Teljes név</label>
+          <input id="auth-name" v-model="loginDetails.name" class="form-input" autocomplete="name" required placeholder="Például Kiss Anna">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="auth-email">E-mail cím</label>
+          <input id="auth-email" v-model="loginDetails.email" type="email" class="form-input" autocomplete="email" required placeholder="nev@email.hu">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="auth-password">Jelszó</label>
+          <input id="auth-password" v-model="loginDetails.password" type="password" minlength="6" class="form-input"
+            :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" required placeholder="Legalább 6 karakter">
+        </div>
+        <button class="button button-primary auth-submit" :disabled="isSubmitting">
+          {{ isSubmitting ? "Kérlek várj..." : (authMode === "login" ? "Bejelentkezés" : "Regisztráció") }}
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        {{ authMode === "login" ? "Még nincs fiókod?" : "Már van fiókod?" }}
+        <button type="button" class="text-button" @click="authMode = authMode === 'login' ? 'register' : 'login'">
+          {{ authMode === "login" ? "Regisztráció" : "Bejelentkezés" }}
+        </button>
+      </p>
+    </div>
   </section>
 </template>
