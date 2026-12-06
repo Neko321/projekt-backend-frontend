@@ -1,0 +1,44 @@
+A beadott csomag nem tartalmazza a `node_modules` mappát és a `.env` fájlt.
+
+## Első indítás
+
+A parancsokat a projekt gyökérmappájában futtasd.
+
+1. Telepítsd a függőségeket:
+
+	```bash
+	npm install
+	```
+
+2. Készítsd el a `.env` fájlt a `.env.example` másolataként, vagy használd a már beállított saját `.env` fájlodat. Ellenőrizd benne az adatbázis-kapcsolat adatait és az adminisztrátori fiók beállításait.
+
+3. Ha a helyi MySQL-környezet SSL-kapcsolatot igényel, add meg a következő beállítást:
+
+	```env
+	DB_LOCAL_SSL=true
+	```
+
+	Ez a beállítás kizárólag helyi fejlesztéshez készült: a kapcsolat nem ellenőrzi a tanúsítvány érvényességét. Ha a helyi adatbázis nem használ SSL-t, hagyd kikapcsolva.
+
+## Adatbázis
+
+Ha az adatbázis és a táblák már rendelkezésre állnak, nincs szükség az adatok újbóli feltöltésére.
+
+Új, már létrehozott MySQL-adatbázis használatakor futtasd a projekt gyökeréből:
+
+```bash
+npm run db:push
+npm run seed:admin
+```
+
+## Indítás
+
+Nyiss két terminált a projekt gyökérmappájában. Az egyikben indítsd a backendet, a másikban a frontendet:
+
+```bash
+npm run dev:backend
+```
+
+```bash
+npm run dev:frontend
+```

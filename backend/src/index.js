@@ -1,96 +1,58 @@
-const path = require("path");
-const dotenv = require("dotenv");
-const express = require("express");
+const pathTools = require("path");
+require("dotenv").config({ path: pathTools.resolve(__dirname, "../../.env") });
 
-// Load shared .env from project root, with optional local fallback
-dotenv.config({ path: path.resolve(__dirname, "../../.env") });
-dotenv.config({ path: path.resolve(__dirname, "../.env") });
-dotenv.config();
+const webFramework = require("express");
+const crossOriginTools = require("cors");
+const { pool: connectionPool } = require("./db/db");
 
-const usersRouter = require("./routes/users");
+const identityEndpoints = require("./routes/auth");
+const classEndpoints = require("./routes/lessons");
+const signupEndpoints = require("./routes/registrations");
 
-const app = express();
-const PROJECT_NAME = process.env.PROJECT_NAME || "fullstack";
-const PORT = process.env.BACKEND_PORT || process.env.PORT || 3000;
-const FRONTEND_PORT = process.env.FRONTEND_PORT || 5173;
+const application = webFramework();
+const backendPort = Number(process.env.BACKEND_PORT || 3000);
+const frontendPort = Number(process.env.FRONTEND_PORT || 5173);
 
-// Configure allowed CORS origins dynamically based on FRONTEND_PORT
-const allowedOrigins = [
-  `http://localhost:${FRONTEND_PORT}`,
-  `http://127.0.0.1:${FRONTEND_PORT}`,
-  process.env.CORS_ORIGIN,
-].filter(Boolean);
+application.use(crossOriginTools({
+  origin: process.env.CORS_ORIGIN || `http://localhost:${frontendPort}`,
+  credentials: true
+}));
+application.use(webFramework.json());
+application.use(webFramework.urlencoded({ extended: true }));
 
-// CORS middleware setup (supports both npm cors package and native middleware)
-let corsMiddleware;
-try {
-  const cors = require("cors");
-  corsMiddleware = cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    credentials: true,
-  });
-} catch {
-  // Built-in fallback CORS middleware
-  corsMiddleware = (req, res, next) => {
-    const origin = req.headers.origin;
-    if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-      if (origin) {
-        res.setHeader("Access-Control-Allow-Origin", origin);
-      } else {
-        res.setHeader("Access-Control-Allow-Origin", "*");
-      }
-      res.setHeader(
-        "Access-Control-Allow-Methods",
-        "GET, POST, PUT, DELETE, OPTIONS, PATCH"
-      );
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-      res.setHeader("Access-Control-Allow-Credentials", "true");
-    }
-
-    if (req.method === "OPTIONS") {
-      return res.sendStatus(204);
-    }
-    next();
-  };
-}
-
-app.use(corsMiddleware);
-app.use(express.json());
-
-// Health Check Endpoint
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    projectName: PROJECT_NAME,
-    message: "Express API is healthy and operational",
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-    backendPort: PORT,
-    frontendPort: FRONTEND_PORT,
-    corsAllowedOrigins: allowedOrigins,
+application.get("/api/health", (request, response) => {
+  response.status(200).json({
+    success: true,
+    message: "Működik a Nyílt Nap API.",
+    port: backendPort
   });
 });
 
-// Routes
-app.use("/api/users", usersRouter);
+application.use("/api/auth", identityEndpoints);
+application.use("/api/lessons", classEndpoints);
+application.use("/api/registrations", signupEndpoints);
 
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error("[SERVER ERROR]", err);
-  res.status(500).json({
-    error: err.message || "Internal Server Error",
+application.use((request, response) => {
+  response.status(404).json({ success: false, message: "A keresett végpont nem található." });
+});
+
+application.use((problem, request, response, forwardError) => {
+  console.error(problem);
+  response.status(500).json({
+    success: false,
+    message: "Váratlan szerverhiba."
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`==============================================`);
-  console.log(`🚀 [${PROJECT_NAME}] Express API running on http://localhost:${PORT}`);
-  console.log(`🌐 CORS enabled for Frontend Port: ${FRONTEND_PORT}`);
-  console.log(`🩺 Health check: http://localhost:${PORT}/api/health`);
-  console.log(`==============================================`);
+const httpServer = application.listen(backendPort, () => {
+  console.log(`Fut a Nyílt Nap backend: http://localhost:${backendPort}`);
 });
+
+const closeResources = async () => {
+  httpServer.close();
+  await connectionPool.end();
+  process.exit(0);
+};
+
+process.on("SIGINT", closeResources);
+process.on("SIGTERM", closeResources);

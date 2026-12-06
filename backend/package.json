@@ -1,36 +1,28 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Express.js REST API with Drizzle ORM and MySQL",
+  "private": true,
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
     "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:check": "drizzle-kit check"
+    "seed:admin": "node src/seedAdmin.js"
   },
-  "keywords": [
-    "express",
-    "drizzle-orm",
-    "mysql",
-    "mysql2",
-    "rest-api"
-  ],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "dotenv": "^18.0.8",
-    "drizzle-orm": "^0.45.4",
-    "express": "^5.3.0",
-    "mysql2": "^3.24.6"
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.38.4",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.11",
-    "nodemon": "^3.1.14"
+    "drizzle-kit": "^0.30.4",
+    "nodemon": "^3.1.9"
   }
 }
-
